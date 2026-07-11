@@ -1,0 +1,192 @@
+<div class="space-y-8 my-6">
+  
+  <!-- Page Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-900 pb-6">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-zinc-100">User Accounts</h1>
+      <p class="text-zinc-400 text-sm mt-1">Manage and monitor registered users in the platform.</p>
+    </div>
+    <button class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-violet-600 text-white font-semibold shadow-lg shadow-violet-600/25 hover:shadow-violet-600/35 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 text-xs self-start sm:self-auto" (click)="loadUsers()">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+      </svg>
+      Refresh Data
+    </button>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="flex items-center gap-5 p-6 rounded-2xl bg-zinc-900/60 border border-zinc-900 shadow-md">
+      <div class="w-12 h-12 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+      </div>
+      <div>
+        <span class="text-zinc-500 text-xs font-semibold uppercase tracking-wider">Total Users</span>
+        <h3 class="text-2xl font-bold text-zinc-100 mt-1" *ngIf="!loading">{{ totalUsers }}</h3>
+        <div class="h-8 w-16 bg-zinc-800 animate-pulse rounded-md mt-1" *ngIf="loading"></div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-5 p-6 rounded-2xl bg-zinc-900/60 border border-zinc-900 shadow-md">
+      <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-450">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+      </div>
+      <div>
+        <span class="text-zinc-500 text-xs font-semibold uppercase tracking-wider">Active Sessions</span>
+        <h3 class="text-2xl font-bold text-zinc-100 mt-1" *ngIf="!loading">{{ activeUsers }}</h3>
+        <div class="h-8 w-16 bg-zinc-800 animate-pulse rounded-md mt-1" *ngIf="loading"></div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-5 p-6 rounded-2xl bg-zinc-900/60 border border-zinc-900 shadow-md">
+      <div class="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <div>
+        <span class="text-zinc-500 text-xs font-semibold uppercase tracking-wider">Administrators</span>
+        <h3 class="text-2xl font-bold text-zinc-100 mt-1" *ngIf="!loading">{{ adminUsers }}</h3>
+        <div class="h-8 w-16 bg-zinc-800 animate-pulse rounded-md mt-1" *ngIf="loading"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters Panel -->
+  <div class="flex flex-col sm:flex-row gap-4 items-center justify-between">
+    <div class="relative w-full sm:max-w-md flex items-center">
+      <svg class="absolute left-4 text-zinc-500" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input 
+        type="text" 
+        placeholder="Search by name, email or mobile..." 
+        [(ngModel)]="searchQuery" 
+        (ngModelChange)="applyFilters()"
+        class="w-full pl-12 pr-4 py-3 rounded-xl bg-zinc-900/60 border border-zinc-900 text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition-all duration-300 text-sm"
+      />
+    </div>
+
+    <div class="relative w-full sm:w-auto">
+      <select 
+        [(ngModel)]="selectedRole" 
+        (change)="applyFilters()"
+        class="w-full sm:w-44 px-4 py-3 rounded-xl bg-zinc-900/60 border border-zinc-900 text-zinc-300 focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500 transition-all duration-300 text-sm cursor-pointer appearance-none"
+      >
+        <option value="">All Roles</option>
+        <option value="admin">Admin</option>
+        <option value="user">User</option>
+      </select>
+      <div class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-zinc-500">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Table Section -->
+  <div class="overflow-x-auto rounded-2xl border border-zinc-900 bg-zinc-900/30 backdrop-blur-xl shadow-xl">
+    
+    <!-- Loading State -->
+    <div class="p-6 space-y-4" *ngIf="loading">
+      <div class="flex items-center gap-6 p-4 border-b border-zinc-900/50 last:border-0" *ngFor="let item of [1, 2, 3]">
+        <div class="w-10 h-10 rounded-full bg-zinc-800/80 animate-pulse"></div>
+        <div class="space-y-2 flex-1">
+          <div class="h-4 w-32 bg-zinc-800/85 animate-pulse rounded-md"></div>
+          <div class="h-3 w-48 bg-zinc-800/70 animate-pulse rounded-md"></div>
+        </div>
+        <div class="h-4 w-24 bg-zinc-800/70 animate-pulse rounded-md hidden md:block"></div>
+        <div class="h-4 w-20 bg-zinc-800/70 animate-pulse rounded-md"></div>
+        <div class="h-4.5 w-20 bg-zinc-800/70 animate-pulse rounded-md"></div>
+      </div>
+    </div>
+
+    <!-- Error State -->
+    <div class="flex flex-col items-center justify-center p-12 text-center space-y-4" *ngIf="!loading && error">
+      <div class="w-16 h-16 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-zinc-100">Error Loading Users</h3>
+      <p class="text-sm text-zinc-400 max-w-sm">{{ error }}</p>
+      <button class="px-4 py-2.5 rounded-xl border border-zinc-800 text-zinc-300 font-semibold hover:bg-zinc-800/50 hover:text-white transition-all duration-300 text-xs" (click)="loadUsers()">Retry Fetch</button>
+    </div>
+
+    <!-- Empty State -->
+    <div class="flex flex-col items-center justify-center p-16 text-center space-y-4" *ngIf="!loading && !error && filteredUsers.length === 0">
+      <div class="w-16 h-16 rounded-2xl bg-zinc-900/50 border border-zinc-850 flex items-center justify-center text-zinc-500">
+        <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="8" y1="12" x2="16" y2="12"></line>
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-zinc-100">No Users Found</h3>
+      <p class="text-sm text-zinc-400 max-w-sm">No user accounts matched your search queries or role filters.</p>
+    </div>
+
+    <!-- Data Table -->
+    <table class="w-full border-collapse text-left text-sm" *ngIf="!loading && !error && filteredUsers.length > 0">
+      <thead>
+        <tr class="border-b border-zinc-900">
+          <th class="px-6 py-4 text-zinc-400 font-bold text-xs uppercase tracking-wider">User</th>
+          <th class="px-6 py-4 text-zinc-400 font-bold text-xs uppercase tracking-wider">Mobile</th>
+          <th class="px-6 py-4 text-zinc-400 font-bold text-xs uppercase tracking-wider">Role</th>
+          <th class="px-6 py-4 text-zinc-400 font-bold text-xs uppercase tracking-wider">Status</th>
+          <th class="px-6 py-4 text-zinc-400 font-bold text-xs uppercase tracking-wider">Joined Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of filteredUsers" class="border-b border-zinc-900/60 last:border-0 hover:bg-zinc-900/20 transition-colors">
+          <td class="px-6 py-4 align-middle">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-violet-600/10 border border-violet-500/20 flex items-center justify-center font-bold text-violet-400 text-xs shrink-0">
+                {{ getUserInitials(user) }}
+              </div>
+              <div class="flex flex-col text-left">
+                <span class="font-bold text-zinc-200">{{ user.first_name }} {{ user.last_name }}</span>
+                <span class="text-xs text-zinc-500 mt-0.5">{{ user.email }}</span>
+              </div>
+            </div>
+          </td>
+          <td class="px-6 py-4 align-middle text-zinc-300">
+            {{ user.mobile || '-' }}
+          </td>
+          <td class="px-6 py-4 align-middle">
+            <span 
+              class="inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-extrabold uppercase tracking-wider border"
+              [ngClass]="user.role?.toLowerCase() === 'admin' ? 'bg-violet-500/10 border-violet-500/30 text-violet-400' : 'bg-zinc-800/80 border-zinc-700 text-zinc-400'"
+            >
+              {{ user.role || 'User' }}
+            </span>
+          </td>
+          <td class="px-6 py-4 align-middle">
+            <div class="flex items-center gap-2">
+              <span 
+                class="w-2 h-2 rounded-full" 
+                [ngClass]="user.is_active ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)] animate-pulse' : 'bg-zinc-700'"
+              ></span>
+              <span class="text-xs font-semibold text-zinc-400">{{ user.is_active ? 'Active' : 'Inactive' }}</span>
+            </div>
+          </td>
+          <td class="px-6 py-4 align-middle text-zinc-550 text-xs">
+            {{ formatDate(user.created_at) }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
