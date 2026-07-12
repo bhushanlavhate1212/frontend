@@ -21,12 +21,22 @@
 
     <!-- CTAs -->
     <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-      <a routerLink="/users" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-semibold shadow-lg shadow-violet-600/30 hover:shadow-violet-600/50 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 text-center">
-        Explore Dashboard
-      </a>
-      <a routerLink="/login" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-200 font-semibold hover:bg-zinc-850 hover:border-zinc-700 hover:text-white transition-all duration-300 text-center">
-        Access Portal
-      </a>
+      <ng-container *ngIf="!apiService.isLoggedIn(); else loggedInCtas">
+        <a [routerLink]="['/login']" [queryParams]="{ mode: 'signin' }" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-semibold shadow-lg shadow-violet-600/30 hover:shadow-violet-600/50 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 text-center">
+          Sign In
+        </a>
+        <a [routerLink]="['/login']" [queryParams]="{ mode: 'signup' }" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-200 font-semibold hover:bg-zinc-850 hover:border-zinc-700 hover:text-white transition-all duration-300 text-center">
+          Sign Up
+        </a>
+      </ng-container>
+      <ng-template #loggedInCtas>
+        <a routerLink="/users" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-semibold shadow-lg shadow-violet-600/30 hover:shadow-violet-600/50 hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 text-center">
+          Go to Dashboard
+        </a>
+        <button (click)="logout()" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-200 font-semibold hover:bg-zinc-850 hover:border-zinc-700 hover:text-white transition-all duration-300 text-center cursor-pointer">
+          Sign Out
+        </button>
+      </ng-template>
     </div>
   </div>
 
